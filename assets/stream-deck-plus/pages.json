@@ -1,0 +1,1122 @@
+[
+	{
+		"name": "CueCapture - Capture & Playback",
+		"rows": [
+			[
+				{
+					"id": "record-view",
+					"title": "RECORD VIEW",
+					"icon": "record-view-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "view",
+									"options": {
+										"view": "record"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "view_is",
+							"options": {
+								"view": "record"
+							},
+							"icon": "record-view-on"
+						}
+					]
+				},
+				{
+					"id": "playback-view",
+					"title": "PLAYBACK VIEW",
+					"icon": "playback-view-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "view",
+									"options": {
+										"view": "playback"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "view_is",
+							"options": {
+								"view": "playback"
+							},
+							"icon": "playback-view-on"
+						}
+					]
+				},
+				{
+					"id": "pause-toggle",
+					"title": "Recording Pause / Resume",
+					"icon": "pause-toggle-playing",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "recording_verb",
+									"options": {
+										"verb": "togglepause"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "recording_state",
+							"options": {
+								"state": "paused"
+							},
+							"icon": "pause-toggle-paused"
+						}
+					]
+				},
+				{
+					"id": "record-toggle",
+					"title": "RECORD",
+					"icon": "record-toggle-stopped",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "recording_verb",
+									"options": {
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "recording_state",
+							"options": {
+								"state": "recording"
+							},
+							"icon": "recording-pulse-overlay"
+						},
+						{
+							"feedback": "recording_flash",
+							"options": {
+								"colorOn": 15223113,
+								"colorOff": 6295320,
+								"periodMs": 1000
+							}
+						},
+						{
+							"feedback": "recording_state",
+							"options": {
+								"state": "paused"
+							},
+							"icon": "record-toggle-paused"
+						}
+					]
+				}
+			],
+			[
+				{
+					"id": "page-2",
+					"title": "NEXT PAGE",
+					"icon": "page-2-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"internal": "inc_page",
+									"options": {
+										"surfaceId": "self"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_pushed",
+							"options": {
+								"location": "this",
+								"latch_compatability": false
+							},
+							"icon": "page-2-pressed"
+						}
+					]
+				},
+				{
+					"id": "deck-tab",
+					"title": "DECK",
+					"icon": "deck-tab-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "active_deck_nav",
+									"options": {
+										"verb": "next"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_pushed",
+							"options": {
+								"location": "this",
+								"latch_compatability": false
+							},
+							"icon": "deck-tab-on"
+						}
+					]
+				},
+				{
+					"id": "theater-mode",
+					"title": "THEATER MODE",
+					"icon": "theater-mode-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_theatre",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "theatre_deck_is",
+							"options": {
+								"deck": "active"
+							},
+							"icon": "theater-mode-on"
+						}
+					]
+				},
+				{
+					"id": "fullscreen",
+					"title": "FULL SCREEN",
+					"icon": "fullscreen-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_fullscreen",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "fullscreen_deck_is",
+							"options": {
+								"deck": "active"
+							},
+							"icon": "fullscreen-on"
+						}
+					]
+				}
+			],
+			[
+				{
+					"id": "jog-step",
+					"title": "JOG STEP",
+					"icon": "jog-step-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"internal": "bank_current_step_delta",
+									"options": {
+										"location": "$(this:page)/3/$(this:column)",
+										"amount": 1
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 1
+							},
+							"icon": "jog-step-30ms"
+						},
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 2
+							},
+							"icon": "jog-step-1000ms"
+						},
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 3
+							},
+							"icon": "jog-step-5000ms"
+						}
+					],
+					"readout": "active_deck_position",
+					"readoutSize": "10"
+				},
+				{
+					"id": "cue-scene-step",
+					"title": "CUE",
+					"icon": "cue-scene-step-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_cue_end",
+									"options": {
+										"deck": "active",
+										"cue": {
+											"isExpression": true,
+											"value": "$(CueCapture_SDPlus:active_deck_cue_title) == undefined || $(CueCapture_SDPlus:active_deck_cue_title) === '' ? '' : (includes('0123456789', substr((substr($(CueCapture_SDPlus:active_deck_cue_title), 0, 4) == 'Cue ' ? substr(split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0], 4) : split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0]), 0, 1)) ? (substr($(CueCapture_SDPlus:active_deck_cue_title), 0, 4) == 'Cue ' ? substr(split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0], 4) : split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0]) : '')"
+										}
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [],
+					"readout": "active_deck_cue_title",
+					"readoutAsCue": true
+				},
+				{
+					"id": "mix-mode",
+					"title": "MIX MODE",
+					"icon": "mix-mode-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_mix_visibility",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "deck_mix_on",
+							"options": {
+								"deck": "active"
+							},
+							"icon": "mix-mode-on"
+						}
+					],
+					"readout": "active_deck_mix_opacity",
+					"readoutAsPercent": true
+				},
+				{
+					"id": "volume-mute",
+					"title": "MUTE",
+					"icon": "volume-mute-unmuted",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "mixer_main_mute",
+									"options": {
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "mixer_main_mute_is",
+							"options": {
+								"state": "on"
+							},
+							"icon": "volume-mute-muted"
+						}
+					],
+					"readout": "mixer_channel_0_volume"
+				}
+			],
+			[
+				{
+					"id": "active-deck-jog",
+					"title": "DECK JOG",
+					"icon": "active-deck-jog-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -0.03
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 0.03
+									}
+								}
+							]
+						},
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -1
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 1
+									}
+								}
+							]
+						},
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -5
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 5
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [],
+					"manual": true
+				},
+				{
+					"id": "active-deck-cue",
+					"title": "DECK CUE",
+					"icon": "active-deck-cue-default",
+					"steps": [
+						{
+							"rotate_left": [
+								{
+									"action": "deck_chapter",
+									"options": {
+										"deck": "active",
+										"verb": "previous"
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_chapter",
+									"options": {
+										"deck": "active",
+										"verb": "next"
+									}
+								}
+							],
+							"down": [
+								{
+									"action": "deck_cue_end",
+									"options": {
+										"deck": "active",
+										"cue": {
+											"isExpression": true,
+											"value": "$(CueCapture_SDPlus:active_deck_cue_title) == undefined || $(CueCapture_SDPlus:active_deck_cue_title) === '' ? '' : (includes('0123456789', substr((substr($(CueCapture_SDPlus:active_deck_cue_title), 0, 4) == 'Cue ' ? substr(split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0], 4) : split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0]), 0, 1)) ? (substr($(CueCapture_SDPlus:active_deck_cue_title), 0, 4) == 'Cue ' ? substr(split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0], 4) : split($(CueCapture_SDPlus:active_deck_cue_title), ' - ')[0]) : '')"
+										}
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				},
+				{
+					"id": "mix-opacity",
+					"title": "MIX OPACITY",
+					"icon": "mix-opacity-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_mix_visibility",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_mix_opacity_step",
+									"options": {
+										"deck": "active",
+										"delta": -0.05
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_mix_opacity_step",
+									"options": {
+										"deck": "active",
+										"delta": 0.05
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				},
+				{
+					"id": "volume",
+					"title": "VOLUME",
+					"icon": "volume-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "mixer_main_mute",
+									"options": {
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "mixer_main_volume_step",
+									"options": {
+										"delta": -0.05
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "mixer_main_volume_step",
+									"options": {
+										"delta": 0.05
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				}
+			]
+		]
+	},
+	{
+		"name": "CueCapture - Panels & Timeline",
+		"rows": [
+			[
+				{
+					"id": "cuelist-panel",
+					"title": "CUELIST",
+					"icon": "cuelist-panel-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "panel",
+									"options": {
+										"panel": "cuelist",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "panel_is",
+							"options": {
+								"panel": "cuelist",
+								"state": "collapsed"
+							},
+							"icon": "cuelist-panel-on"
+						}
+					]
+				},
+				{
+					"id": "timeline-panel",
+					"title": "TIMELINE",
+					"icon": "timeline-panel-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "panel",
+									"options": {
+										"panel": "timeline",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "panel_is",
+							"options": {
+								"panel": "timeline",
+								"state": "collapsed"
+							},
+							"icon": "timeline-panel-on"
+						}
+					]
+				},
+				{
+					"id": "files-panel",
+					"title": "FILES",
+					"icon": "files-panel-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "panel",
+									"options": {
+										"panel": "files",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "panel_is",
+							"options": {
+								"panel": "files",
+								"state": "collapsed"
+							},
+							"icon": "files-panel-on"
+						}
+					]
+				},
+				{
+					"id": "follow-console",
+					"title": "FOLLOW CONSOLE",
+					"icon": "follow-console-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_follow_visibility",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "deck_follow_on",
+							"options": {
+								"deck": "active"
+							},
+							"icon": "follow-console-on"
+						}
+					]
+				}
+			],
+			[
+				{
+					"id": "page-1",
+					"title": "NEXT PAGE",
+					"icon": "page-1-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"internal": "dec_page",
+									"options": {
+										"surfaceId": "self"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_pushed",
+							"options": {
+								"location": "this",
+								"latch_compatability": false
+							},
+							"icon": "page-1-pressed"
+						}
+					]
+				},
+				{
+					"id": "deck-tab",
+					"title": "DECK",
+					"icon": "deck-tab-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "active_deck_nav",
+									"options": {
+										"verb": "next"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_pushed",
+							"options": {
+								"location": "this",
+								"latch_compatability": false
+							},
+							"icon": "deck-tab-on"
+						}
+					]
+				},
+				{
+					"id": "scene-list",
+					"title": "SCENE LIST",
+					"icon": "scene-list-off",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "cuelist_filter",
+									"options": {
+										"name": "cues",
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "cuelist_filter_is",
+							"options": {
+								"name": "cues",
+								"state": "hidden"
+							},
+							"icon": "scene-list-on"
+						}
+					]
+				},
+				{
+					"id": "current-cue",
+					"title": "CURRENT CUE",
+					"icon": "go-to-cue-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_cue_current",
+									"options": {
+										"deck": "active"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_pushed",
+							"options": {
+								"location": "this",
+								"latch_compatability": false
+							},
+							"icon": "go-to-cue-pressed"
+						}
+					]
+				}
+			],
+			[
+				{
+					"id": "jog-step",
+					"title": "JOG STEP",
+					"icon": "jog-step-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"internal": "bank_current_step_delta",
+									"options": {
+										"location": "$(this:page)/3/$(this:column)",
+										"amount": 1
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 1
+							},
+							"icon": "jog-step-30ms"
+						},
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 2
+							},
+							"icon": "jog-step-1000ms"
+						},
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "$(this:page)/3/$(this:column)",
+								"step": 3
+							},
+							"icon": "jog-step-5000ms"
+						}
+					],
+					"readout": "active_deck_position",
+					"readoutSize": "10"
+				},
+				{
+					"id": "zoom-100",
+					"title": "Timeline Zoom: Max / Fit",
+					"icon": "zoom-max",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_timeline_zoom",
+									"options": {
+										"deck": "active",
+										"value": 100
+									}
+								}
+							]
+						},
+						{
+							"down": [
+								{
+									"action": "deck_timeline_zoom_fit",
+									"options": {
+										"deck": "active"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"internal": "bank_current_step",
+							"options": {
+								"location": "this",
+								"step": 2
+							},
+							"icon": "zoom-fit"
+						}
+					]
+				},
+				{
+					"id": "timeline-pan-label",
+					"title": "TIMELINE PAN",
+					"icon": "timeline-pan-default",
+					"steps": [{}],
+					"feedbacks": []
+				},
+				{
+					"id": "volume-mute",
+					"title": "MUTE",
+					"icon": "volume-mute-unmuted",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "mixer_main_mute",
+									"options": {
+										"verb": "toggle"
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [
+						{
+							"feedback": "mixer_main_mute_is",
+							"options": {
+								"state": "on"
+							},
+							"icon": "volume-mute-muted"
+						}
+					],
+					"readout": "mixer_channel_0_volume"
+				}
+			],
+			[
+				{
+					"id": "active-deck-jog",
+					"title": "DECK JOG",
+					"icon": "active-deck-jog-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -0.03
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 0.03
+									}
+								}
+							]
+						},
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -1
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 1
+									}
+								}
+							]
+						},
+						{
+							"down": [
+								{
+									"action": "deck_transport",
+									"options": {
+										"deck": "active",
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -5
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_seek_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 5
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": [],
+					"manual": true
+				},
+				{
+					"id": "timeline-zoom",
+					"title": "TIMELINE ZOOM",
+					"icon": "timeline-zoom-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"internal": "button_pressrelease",
+									"options": {
+										"location": "$(this:page)/2/$(this:column)",
+										"force": false,
+										"duration": 0
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "deck_timeline_zoom_step",
+									"options": {
+										"deck": "active",
+										"delta": -1
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_timeline_zoom_step",
+									"options": {
+										"deck": "active",
+										"delta": 1
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				},
+				{
+					"id": "timeline-pan",
+					"title": "TIMELINE PAN",
+					"icon": "timeline-pan-default",
+					"steps": [
+						{
+							"rotate_left": [
+								{
+									"action": "deck_timeline_pan_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": -5
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "deck_timeline_pan_step",
+									"options": {
+										"deck": "active",
+										"deltaSeconds": 5
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				},
+				{
+					"id": "volume",
+					"title": "VOLUME",
+					"icon": "volume-default",
+					"steps": [
+						{
+							"down": [
+								{
+									"action": "mixer_main_mute",
+									"options": {
+										"verb": "toggle"
+									}
+								}
+							],
+							"rotate_left": [
+								{
+									"action": "mixer_main_volume_step",
+									"options": {
+										"delta": -0.05
+									}
+								}
+							],
+							"rotate_right": [
+								{
+									"action": "mixer_main_volume_step",
+									"options": {
+										"delta": 0.05
+									}
+								}
+							]
+						}
+					],
+					"feedbacks": []
+				}
+			]
+		]
+	}
+]

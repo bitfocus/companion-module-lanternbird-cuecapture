@@ -133,3 +133,7 @@ module logs a bind error on startup — pick a different port on both sides.
 **Wrong deck responds.** Deck-targeted actions set to **active** follow
 CueCapture's focused deck. Pin the action to an explicit `a`–`d` if you want it
 fixed.
+
+## Stream Deck +
+
+The **Stream Deck +** preset section contains Capture & Playback and Panels & Timeline controls. The complete two-page imports and their setup instructions are in the repository under `examples/stream-deck-plus/`.

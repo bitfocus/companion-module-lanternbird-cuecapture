@@ -1,3 +1,4 @@
+import { streamDeckPresets, streamDeckSection } from './stream-deck-plus.generated.js'
 import type ModuleInstance from './main.js'
 import type { ModuleSchema } from './main.js'
 import type {
@@ -8,27 +9,12 @@ import type {
 } from '@companion-module/base'
 import { combineRgb } from '@companion-module/base'
 import { DECK_LETTERS, type DeckLetter } from './osc/address.js'
-import { tryLoadIcon } from './icons.js'
+import { presetArt } from './preset-art.generated.js'
 import { OVERLAY_LAYOUT_SLOTS } from './state.js'
 
-// ─── Palette (matches the icon set; in feedbacks.ts the same colors drive
-// default feedback styling).
+// Preserve the original advanced feedback's pulse colors and timing.
 const RED = combineRgb(220, 30, 30)
-const RED_BRIGHT = combineRgb(255, 60, 60)
 const DARK_RED = combineRgb(60, 0, 0)
-const GREEN = combineRgb(30, 180, 60)
-const GREEN_BRIGHT = combineRgb(60, 220, 80)
-const AMBER = combineRgb(220, 160, 30)
-const NEUTRAL = combineRgb(60, 60, 60)
-const NEUTRAL_LIT = combineRgb(120, 120, 120)
-const CYAN = combineRgb(20, 180, 200)
-const PURPLE = combineRgb(120, 80, 200)
-const ORANGE = combineRgb(220, 110, 30)
-const PINK = combineRgb(220, 60, 140)
-const TEAL = combineRgb(0, 140, 120)
-const WHITE = combineRgb(255, 255, 255)
-const BLACK = combineRgb(0, 0, 0)
-const DARK_BG = combineRgb(20, 20, 20)
 
 type DeckUiSlot = DeckLetter | 'active'
 const DECK_UI_SLOTS: readonly DeckUiSlot[] = [...DECK_LETTERS, 'active']
@@ -41,21 +27,25 @@ function deckFullLabel(slot: DeckUiSlot): string {
 	return slot === 'active' ? 'Active' : `Deck ${slot.toUpperCase()}`
 }
 
-function baseStyle(text: string, bgcolor: number, color: number = WHITE, icon?: string): CompanionButtonStyleProps {
-	const style: CompanionButtonStyleProps = {
+type CatalogFace = keyof typeof presetArt
+
+function artwork(face: CatalogFace) {
+	return { png64: presetArt[face] }
+}
+
+function baseStyle(text: string, face: CatalogFace, color = 0xf5f1e8, size: 9 | 10 = 10): CompanionButtonStyleProps {
+	// Keep live values and editable captions on the same type scale as the page artwork.
+	const readout = face === 'empty'
+	return {
+		...artwork(face),
 		text,
-		size: 'auto',
+		size,
+		alignment: readout ? 'center:center' : 'center:bottom',
+		pngalignment: 'center:center',
 		color,
-		bgcolor,
+		bgcolor: 0x191f1a,
 		show_topbar: false,
 	}
-	const png = icon ? tryLoadIcon(icon) : undefined
-	if (png) {
-		style.png64 = png
-		style.alignment = 'center:bottom'
-		style.pngalignment = 'center:top'
-	}
-	return style
 }
 
 export function UpdatePresets(self: ModuleInstance): void {
@@ -70,7 +60,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_toggle'] = {
 		type: 'simple',
 		name: 'Record: Toggle (flashes red while recording, amber while paused, shows live duration)',
-		style: baseStyle('$(cuecapture:recording_duration)', DARK_BG, WHITE, 'record-dot'),
+		style: baseStyle('$(cuecapture:recording_duration)', 'record-pulse'),
 		steps: [
 			{
 				down: [{ actionId: 'recording_verb', options: { verb: 'toggle' } }],
@@ -85,7 +75,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'paused' },
-				style: { bgcolor: AMBER, color: BLACK },
+				style: artwork('record-toggle-paused'),
 			},
 		],
 	}
@@ -93,7 +83,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_start'] = {
 		type: 'simple',
 		name: 'Record: Start',
-		style: baseStyle('START\\nREC', RED, WHITE, 'record-dot'),
+		style: baseStyle('START\\nREC', 'record-toggle-stopped'),
 		steps: [{ down: [{ actionId: 'recording_verb', options: { verb: 'start' } }], up: [] }],
 		feedbacks: [],
 	}
@@ -101,13 +91,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_stop'] = {
 		type: 'simple',
 		name: 'Record: Stop',
-		style: baseStyle('STOP', NEUTRAL, WHITE, 'stop'),
+		style: baseStyle('STOP', 'stop'),
 		steps: [{ down: [{ actionId: 'recording_verb', options: { verb: 'stop' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'recording' },
-				style: { bgcolor: RED_BRIGHT, color: WHITE },
+				style: artwork('stop-red'),
 			},
 		],
 	}
@@ -117,13 +107,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_pause'] = {
 		type: 'simple',
 		name: 'Record: Pause (lit amber while paused)',
-		style: baseStyle('PAUSE', DARK_BG, AMBER, 'pause'),
+		style: baseStyle('PAUSE', 'pause-toggle-playing'),
 		steps: [{ down: [{ actionId: 'recording_verb', options: { verb: 'pause' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'paused' },
-				style: { bgcolor: AMBER, color: BLACK },
+				style: artwork('record-toggle-paused'),
 			},
 		],
 	}
@@ -131,13 +121,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_resume'] = {
 		type: 'simple',
 		name: 'Record: Resume (lit red while recording)',
-		style: baseStyle('RESUME', DARK_BG, WHITE, 'record-dot'),
+		style: baseStyle('RESUME', 'play'),
 		steps: [{ down: [{ actionId: 'recording_verb', options: { verb: 'resume' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'recording' },
-				style: { bgcolor: RED, color: WHITE },
+				style: artwork('record-toggle-stopped'),
 			},
 		],
 	}
@@ -145,18 +135,18 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_togglepause'] = {
 		type: 'simple',
 		name: 'Record: Pause / Resume toggle',
-		style: baseStyle('PAUSE\\nRESUME', DARK_BG, WHITE, 'toggle'),
+		style: baseStyle('PAUSE\\nRESUME', 'pause-toggle-playing'),
 		steps: [{ down: [{ actionId: 'recording_verb', options: { verb: 'togglepause' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'recording' },
-				style: { bgcolor: RED, color: WHITE },
+				style: artwork('record-toggle-stopped'),
 			},
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'paused' },
-				style: { bgcolor: AMBER, color: BLACK },
+				style: artwork('record-toggle-paused'),
 			},
 		],
 	}
@@ -164,7 +154,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rec_snapshot'] = {
 		type: 'simple',
 		name: 'Record: Take snapshot (live frame grab, with overlays)',
-		style: baseStyle('SNAP', CYAN, WHITE, 'camera'),
+		style: baseStyle('SNAP', 'snapshot'),
 		steps: [{ down: [{ actionId: 'recording_snapshot', options: { mode: 'overlay' } }], up: [] }],
 		feedbacks: [],
 	}
@@ -172,7 +162,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['identify'] = {
 		type: 'simple',
 		name: 'Identify (flash app title bar + pull state snapshot)',
-		style: baseStyle('ID', NEUTRAL, WHITE),
+		style: baseStyle('ID', 'identify'),
 		steps: [{ down: [{ actionId: 'identify', options: {} }], up: [] }],
 		feedbacks: [],
 	}
@@ -206,13 +196,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['view_record'] = {
 		type: 'simple',
 		name: 'Switch to Record view',
-		style: baseStyle('RECORD', BLACK, WHITE, 'camera'),
+		style: baseStyle('RECORD', 'record-view-off'),
 		steps: [{ down: [{ actionId: 'view', options: { view: 'record' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'view_is',
 				options: { view: 'record' },
-				style: { bgcolor: combineRgb(60, 140, 220), color: WHITE },
+				style: artwork('record-view-on'),
 			},
 		],
 	}
@@ -220,13 +210,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['view_playback'] = {
 		type: 'simple',
 		name: 'Switch to Playback view',
-		style: baseStyle('PLAYBACK', BLACK, WHITE, 'cuesheet'),
+		style: baseStyle('PLAYBACK', 'playback-view-off'),
 		steps: [{ down: [{ actionId: 'view', options: { view: 'playback' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'view_is',
 				options: { view: 'playback' },
-				style: { bgcolor: combineRgb(120, 90, 220), color: WHITE },
+				style: artwork('playback-view-on'),
 			},
 		],
 	}
@@ -245,7 +235,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	})
 
 	// ─── Overlay layouts ───────────────────────────────────────────────────
-	// Same shape as the view buttons: dark default, lit teal while the layout
+	// Same shape as the view buttons: dark default, gold while the layout
 	// is on screen. The by-name button is the template — retype the name on
 	// its action, feedback and label. The numbered buttons need no editing:
 	// each takes its name from overlay_layout_N, so it follows the Nth layout
@@ -253,13 +243,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['overlay_layout_by_name'] = {
 		type: 'simple',
 		name: 'Overlay layout: select by name (edit the name on the action, feedback and label)',
-		style: baseStyle('Layout 1', BLACK, WHITE),
+		style: baseStyle('Layout 1', 'empty'),
 		steps: [{ down: [{ actionId: 'overlay_layout_select', options: { name: 'Layout 1' } }], up: [] }],
 		feedbacks: [
 			{
 				feedbackId: 'overlay_layout_active',
 				options: { name: 'Layout 1' },
-				style: { bgcolor: TEAL, color: WHITE },
+				style: artwork('empty-gold'),
 			},
 		],
 	}
@@ -267,7 +257,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['overlay_layout_readout'] = {
 		type: 'simple',
 		name: 'Overlay layout: active layout name',
-		style: baseStyle('LAYOUT\\n$(cuecapture:overlay_layout)', BLACK, WHITE),
+		style: baseStyle('LAYOUT\\n$(cuecapture:overlay_layout)', 'empty'),
 		steps: [],
 		feedbacks: [],
 	}
@@ -279,13 +269,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[id] = {
 			type: 'simple',
 			name: `Overlay layout ${n}: select layout #${n} in the list (shows its name)`,
-			style: baseStyle(name, BLACK, WHITE),
+			style: baseStyle(name, 'empty'),
 			steps: [{ down: [{ actionId: 'overlay_layout_select', options: { name } }], up: [] }],
 			feedbacks: [
 				{
 					feedbackId: 'overlay_layout_active',
 					options: { name },
-					style: { bgcolor: TEAL, color: WHITE },
+					style: artwork('empty-gold'),
 				},
 			],
 		}
@@ -323,7 +313,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_play`] = {
 			type: 'simple',
 			name: `${full}: Play`,
-			style: baseStyle(`${label}\\nPLAY`, GREEN, BLACK, 'play'),
+			style: baseStyle(`${label}\\nPLAY`, 'play'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_transport', options: { deck: slot, verb: 'play' } }],
@@ -334,7 +324,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_transport_is',
 					options: { deck: slot, state: 'playing' },
-					style: { bgcolor: GREEN_BRIGHT, color: BLACK },
+					style: artwork('playing'),
 				},
 			],
 		}
@@ -342,7 +332,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_pause`] = {
 			type: 'simple',
 			name: `${full}: Pause`,
-			style: baseStyle(`${label}\\nPAUSE`, AMBER, BLACK, 'pause'),
+			style: baseStyle(`${label}\\nPAUSE`, 'pause-toggle-playing'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_transport', options: { deck: slot, verb: 'pause' } }],
@@ -353,7 +343,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_transport_is',
 					options: { deck: slot, state: 'paused' },
-					style: { bgcolor: combineRgb(240, 180, 30), color: BLACK },
+					style: artwork('record-toggle-paused'),
 				},
 			],
 		}
@@ -361,7 +351,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_toggle`] = {
 			type: 'simple',
 			name: `${full}: Play / Pause toggle`,
-			style: baseStyle(`${label}\\nTGL`, NEUTRAL_LIT, WHITE, 'toggle'),
+			style: baseStyle(`${label}\\nTGL`, 'play-pause'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_transport', options: { deck: slot, verb: 'toggle' } }],
@@ -372,12 +362,12 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_transport_is',
 					options: { deck: slot, state: 'playing' },
-					style: { bgcolor: GREEN, color: BLACK },
+					style: artwork('playing'),
 				},
 				{
 					feedbackId: 'deck_transport_is',
 					options: { deck: slot, state: 'paused' },
-					style: { bgcolor: AMBER, color: BLACK },
+					style: artwork('record-toggle-paused'),
 				},
 			],
 		}
@@ -385,7 +375,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_chapter_next`] = {
 			type: 'simple',
 			name: `${full}: Next chapter`,
-			style: baseStyle(`${label}\\nNEXT`, NEUTRAL_LIT, WHITE, 'next'),
+			style: baseStyle(`${label}\\nNEXT`, 'next'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_chapter', options: { deck: slot, verb: 'next' } }],
@@ -398,7 +388,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_chapter_prev`] = {
 			type: 'simple',
 			name: `${full}: Previous chapter`,
-			style: baseStyle(`${label}\\nPREV`, NEUTRAL_LIT, WHITE, 'prev'),
+			style: baseStyle(`${label}\\nPREV`, 'previous'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_chapter', options: { deck: slot, verb: 'previous' } }],
@@ -413,7 +403,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_chapter_end_next`] = {
 			type: 'simple',
 			name: `${full}: Next cue END`,
-			style: baseStyle(`${label}\\nEND ►`, NEUTRAL_LIT, WHITE, 'next'),
+			style: baseStyle(`${label}\\nEND ►`, 'next'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_chapter_end', options: { deck: slot, verb: 'next' } }],
@@ -426,7 +416,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_chapter_end_prev`] = {
 			type: 'simple',
 			name: `${full}: Previous cue END`,
-			style: baseStyle(`${label}\\n◄ END`, NEUTRAL_LIT, WHITE, 'prev'),
+			style: baseStyle(`${label}\\n◄ END`, 'previous'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_chapter_end', options: { deck: slot, verb: 'previous' } }],
@@ -440,7 +430,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_cue_current`] = {
 			type: 'simple',
 			name: `${full}: Scrub to last-fired cue START`,
-			style: baseStyle(`${label}\\nCUE ST`, NEUTRAL_LIT, WHITE, 'cuesheet'),
+			style: baseStyle(`${label}\\nCUE ST`, 'go-to-cue-default'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_cue_current', options: { deck: slot } }],
@@ -453,7 +443,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_cue_end_current`] = {
 			type: 'simple',
 			name: `${full}: Scrub to last-fired cue END`,
-			style: baseStyle(`${label}\\nCUE END`, NEUTRAL_LIT, WHITE, 'cuesheet'),
+			style: baseStyle(`${label}\\nCUE END`, 'cue-end'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_cue_end', options: { deck: slot, cue: 'current' } }],
@@ -466,7 +456,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_theatre_toggle`] = {
 			type: 'simple',
 			name: `${full}: Theatre toggle`,
-			style: baseStyle(`${label}\\nTHTR`, ORANGE, WHITE, 'theatre'),
+			style: baseStyle(`${label}\\nTHTR`, 'theater-mode-off'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_theatre', options: { deck: slot, verb: 'toggle' } }],
@@ -477,7 +467,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'theatre_deck_is',
 					options: { deck: slot },
-					style: { bgcolor: combineRgb(255, 140, 30), color: WHITE },
+					style: artwork('theater-mode-on'),
 				},
 			],
 		}
@@ -485,7 +475,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_fullscreen_toggle`] = {
 			type: 'simple',
 			name: `${full}: Fullscreen toggle`,
-			style: baseStyle(`${label}\\nFULL`, PINK, WHITE, 'fullscreen'),
+			style: baseStyle(`${label}\\nFULL`, 'fullscreen-off'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_fullscreen', options: { deck: slot, verb: 'toggle' } }],
@@ -496,7 +486,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'fullscreen_deck_is',
 					options: { deck: slot },
-					style: { bgcolor: combineRgb(240, 100, 180), color: WHITE },
+					style: artwork('fullscreen-on'),
 				},
 			],
 		}
@@ -504,7 +494,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_mix_toggle`] = {
 			type: 'simple',
 			name: `${full}: Mix toggle`,
-			style: baseStyle(`${label}\\nGHST`, NEUTRAL, CYAN, 'mix'),
+			style: baseStyle(`${label}\\nGHST`, 'mix-opacity-default', 0x86dbe3),
 			steps: [
 				{
 					down: [
@@ -520,7 +510,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_mix_on',
 					options: { deck: slot },
-					style: { bgcolor: CYAN, color: BLACK },
+					style: artwork('mix-on'),
 				},
 			],
 		}
@@ -529,7 +519,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			presets[`deck_${tag}_activate`] = {
 				type: 'simple',
 				name: `${full}: Make active`,
-				style: baseStyle(`${label}\\nACT`, PURPLE, WHITE),
+				style: baseStyle(`${label}\\nACT`, 'deck-tab-off'),
 				steps: [
 					{
 						down: [{ actionId: 'deck_activate', options: { deck: slot } }],
@@ -540,7 +530,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 					{
 						feedbackId: 'active_deck_is',
 						options: { deck: slot },
-						style: { bgcolor: combineRgb(160, 110, 240), color: WHITE },
+						style: artwork('deck-tab-on'),
 					},
 				],
 			}
@@ -583,14 +573,14 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['active_next'] = {
 		type: 'simple',
 		name: 'Active deck: next',
-		style: baseStyle('NEXT\\nACT', NEUTRAL_LIT, WHITE, 'next'),
+		style: baseStyle('NEXT\\nACT', 'deck-tab-off'),
 		steps: [{ down: [{ actionId: 'active_deck_nav', options: { verb: 'next' } }], up: [] }],
 		feedbacks: [],
 	}
 	presets['active_prev'] = {
 		type: 'simple',
 		name: 'Active deck: previous',
-		style: baseStyle('PREV\\nACT', NEUTRAL_LIT, WHITE, 'prev'),
+		style: baseStyle('PREV\\nACT', 'deck-tab-off'),
 		steps: [{ down: [{ actionId: 'active_deck_nav', options: { verb: 'previous' } }], up: [] }],
 		feedbacks: [],
 	}
@@ -613,13 +603,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`panel_${panel}_toggle`] = {
 			type: 'simple',
 			name: `Panel: ${panel} toggle`,
-			style: baseStyle(panel.toUpperCase(), NEUTRAL, WHITE),
+			style: baseStyle(panel.toUpperCase(), `${panel}-panel-on`),
 			steps: [{ down: [{ actionId: 'panel', options: { panel, verb: 'toggle' } }], up: [] }],
 			feedbacks: [
 				{
 					feedbackId: 'panel_is',
 					options: { panel, state: 'expanded' },
-					style: { bgcolor: NEUTRAL_LIT, color: WHITE },
+					style: artwork(`${panel}-panel-off`),
 				},
 			],
 		}
@@ -649,11 +639,11 @@ export function UpdatePresets(self: ModuleInstance): void {
 		const id = `cuelist_filter_${name.replace(/-/g, '_')}_toggle`
 		cuelistFilterIds.push(id)
 		// Label kept short and uppercase; the user customizes if they want more.
-		const labelText = name.replace(/-/g, '\\n').toUpperCase()
+		const labelText = name.toUpperCase().replace(/-/g, '\\n')
 		presets[id] = {
 			type: 'simple',
-			name: `Cue list filter: ${name} toggle (lit grey when shown)`,
-			style: baseStyle(labelText, BLACK, WHITE),
+			name: `Cue list filter: ${name} toggle (shows checkbox state)`,
+			style: baseStyle(labelText, name === 'cues' ? 'scene-list-on' : 'scene-list-off'),
 			steps: [
 				{
 					down: [{ actionId: 'cuelist_filter', options: { name, verb: 'toggle' } }],
@@ -664,7 +654,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'cuelist_filter_is',
 					options: { name, state: 'shown' },
-					style: { bgcolor: NEUTRAL_LIT, color: WHITE },
+					style: artwork(name === 'cues' ? 'scene-list-off' : 'scene-list-on'),
 				},
 			],
 		}
@@ -688,7 +678,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['counter_reset'] = {
 		type: 'simple',
 		name: 'Counter: reset to CounterStart',
-		style: baseStyle('CTR\\nRESET', NEUTRAL, WHITE),
+		style: baseStyle('CTR\\nRESET', 'reset'),
 		steps: [{ down: [{ actionId: 'settings_counter_reset', options: {} }], up: [] }],
 		feedbacks: [],
 	}
@@ -696,7 +686,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['showid_next'] = {
 		type: 'simple',
 		name: 'Show ID: next show (+1, shows current ID)',
-		style: baseStyle('NEXT SHOW\\n$(cuecapture:show_id)', NEUTRAL, WHITE),
+		style: baseStyle('NEXT SHOW\\n$(cuecapture:show_id)', 'show-next', undefined, 9),
 		steps: [{ down: [{ actionId: 'settings_showid_step', options: { delta: 1 } }], up: [] }],
 		feedbacks: [],
 	}
@@ -704,7 +694,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['showid_reset'] = {
 		type: 'simple',
 		name: 'Show ID: reset to start value',
-		style: baseStyle('SHOW ID\\nRESET', NEUTRAL, WHITE),
+		style: baseStyle('SHOW ID\\nRESET', 'reset'),
 		steps: [{ down: [{ actionId: 'settings_showid_reset', options: {} }], up: [] }],
 		feedbacks: [],
 	}
@@ -726,7 +716,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['shutdown_app'] = {
 		type: 'simple',
 		name: 'Quit CueCapture app',
-		style: baseStyle('QUIT\\nAPP', combineRgb(120, 0, 0), WHITE),
+		style: baseStyle('QUIT\\nAPP', 'power'),
 		steps: [{ down: [{ actionId: 'shutdown_app', options: {} }], up: [] }],
 		feedbacks: [],
 	}
@@ -748,29 +738,23 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['readout_recording_status'] = {
 		type: 'simple',
 		name: 'Recording status + duration',
-		style: {
-			text: '$(cuecapture:recording_state)\\n$(cuecapture:recording_duration)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: BLACK,
-			show_topbar: false,
-		},
+		style: baseStyle('$(cuecapture:recording_state)\\n$(cuecapture:recording_duration)', 'empty'),
 		steps: [],
 		feedbacks: [
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'recording' },
-				style: { bgcolor: RED, color: WHITE },
+				style: artwork('empty-red'),
 			},
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'paused' },
-				style: { bgcolor: AMBER, color: BLACK },
+				style: artwork('empty-gold'),
 			},
 			{
 				feedbackId: 'recording_state',
 				options: { state: 'fault' },
-				style: { bgcolor: combineRgb(180, 30, 200), color: WHITE },
+				style: artwork('empty-fault'),
 			},
 		],
 	}
@@ -781,19 +765,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['readout_active_deck_position'] = {
 		type: 'simple',
 		name: 'Active deck: state + position (lit green when playing)',
-		style: {
-			text: '$(cuecapture:active_deck_state)\\n$(cuecapture:active_deck_position)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: BLACK,
-			show_topbar: false,
-		},
+		style: baseStyle('$(cuecapture:active_deck_state)\\n$(cuecapture:active_deck_position)', 'empty'),
 		steps: [],
 		feedbacks: [
 			{
 				feedbackId: 'deck_transport_is',
 				options: { deck: 'active', state: 'playing' },
-				style: { bgcolor: combineRgb(30, 120, 30), color: WHITE },
+				style: artwork('empty-green'),
 			},
 		],
 	}
@@ -801,13 +779,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['readout_active_cue_title'] = {
 		type: 'simple',
 		name: 'Active deck: current cue title',
-		style: {
-			text: '$(cuecapture:active_deck_cue_title)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: BLACK,
-			show_topbar: false,
-		},
+		style: baseStyle('$(cuecapture:active_deck_cue_title)', 'empty'),
 		steps: [],
 		feedbacks: [],
 	}
@@ -815,13 +787,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['readout_last_recording_path'] = {
 		type: 'simple',
 		name: 'Last recording: filename',
-		style: {
-			text: 'LAST\\n$(cuecapture:last_recording_path)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: DARK_BG,
-			show_topbar: false,
-		},
+		style: baseStyle('LAST\\n$(cuecapture:last_recording_path)', 'empty'),
 		steps: [],
 		feedbacks: [],
 	}
@@ -863,7 +829,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_mix_opacity`] = {
 			type: 'simple',
 			name: `${full}: ROTARY mix opacity (press = toggle mix on/off)`,
-			style: baseStyle(opacityText, BLACK, CYAN, 'mix'),
+			style: baseStyle(opacityText, 'mix-opacity-default', 0x86dbe3),
 			steps: [
 				{
 					down: [
@@ -891,7 +857,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_mix_on',
 					options: { deck: slot },
-					style: { bgcolor: CYAN, color: BLACK },
+					style: artwork('mix-on'),
 				},
 			],
 		}
@@ -900,7 +866,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_mix_gain`] = {
 			type: 'simple',
 			name: `${full}: ROTARY mix gain (press = reset to 1.0)`,
-			style: baseStyle(gainText, BLACK, CYAN, 'mix'),
+			style: baseStyle(gainText, 'gain', 0x86dbe3),
 			steps: [
 				{
 					down: [{ actionId: 'deck_mix_gain', options: { deck: slot, value: 1 } }],
@@ -916,7 +882,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_mix_threshold`] = {
 			type: 'simple',
 			name: `${full}: ROTARY mix threshold (press = reset to 0)`,
-			style: baseStyle(thresholdText, BLACK, CYAN, 'mix'),
+			style: baseStyle(thresholdText, 'threshold', 0x86dbe3),
 			steps: [
 				{
 					down: [{ actionId: 'deck_mix_threshold', options: { deck: slot, value: 0 } }],
@@ -942,7 +908,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_mix_blend`] = {
 			type: 'simple',
 			name: `${full}: ROTARY mix blend cycle (press = reset to normal)`,
-			style: baseStyle(blendText, BLACK, CYAN, 'mix'),
+			style: baseStyle(blendText, 'blend', 0x86dbe3),
 			steps: [
 				{
 					down: [
@@ -973,7 +939,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_rate`] = {
 			type: 'simple',
 			name: `${full}: ROTARY playback rate (press = reset to 1.0)`,
-			style: baseStyle(rateText, BLACK, GREEN, 'play'),
+			style: baseStyle(rateText, 'rate', 0x48d998),
 			steps: [
 				{
 					down: [{ actionId: 'deck_rate', options: { deck: slot, rate: 1 } }],
@@ -990,7 +956,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_scrub`] = {
 			type: 'simple',
 			name: `${full}: ROTARY jog ±1s (press = play/pause toggle)`,
-			style: baseStyle(`${label}\\nJOG`, combineRgb(36, 36, 36), WHITE),
+			style: baseStyle(`${label}\\nJOG`, 'active-deck-jog-default'),
 			steps: [
 				{
 					down: [
@@ -1008,7 +974,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_transport_is',
 					options: { deck: slot, state: 'playing' },
-					style: { bgcolor: GREEN, color: BLACK },
+					style: artwork('jog-playing'),
 				},
 			],
 		}
@@ -1016,7 +982,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_cue_nav`] = {
 			type: 'simple',
 			name: `${full}: ROTARY cue prev/next (press = no-op)`,
-			style: baseStyle(`${label}\\nCUE`, combineRgb(51, 0, 51), WHITE, 'cuesheet'),
+			style: baseStyle(`${label}\\nCUE`, 'active-deck-cue-default'),
 			steps: [
 				{
 					down: [],
@@ -1033,7 +999,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_timeline_zoom`] = {
 			type: 'simple',
 			name: `${full}: ROTARY timeline zoom ±1× (press = fit)`,
-			style: baseStyle(`${label}\\nZOOM`, combineRgb(20, 40, 50), WHITE),
+			style: baseStyle(`${label}\\nZOOM`, 'timeline-zoom-default'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_timeline_zoom_fit', options: { deck: slot } }],
@@ -1049,7 +1015,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`rotary_${tag}_timeline_pan`] = {
 			type: 'simple',
 			name: `${full}: ROTARY timeline pan ±5s (press = pan to start)`,
-			style: baseStyle(`${label}\\nPAN`, combineRgb(20, 40, 50), WHITE),
+			style: baseStyle(`${label}\\nPAN`, 'timeline-pan-default'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_timeline_pan', options: { deck: slot, seconds: 0 } }],
@@ -1074,13 +1040,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 		const label = deckLabel(slot)
 		const full = deckFullLabel(slot)
 		// Active-slot variants drop the prefix and use the live variable for text.
-		const followText = slot === 'active' ? '$(cuecapture:active_deck_follow_state)' : `${label}\\nFLW`
+		const followText = slot === 'active' ? '$(cuecapture:active_deck_follow_state)' : `${label}\\nFOLLOW`
 		const outOfSyncText = slot === 'active' ? 'OOS\\n$(cuecapture:active_deck_follow_out_of_sync)' : `${label}\\nOOS`
 
 		presets[`deck_${tag}_follow_toggle`] = {
 			type: 'simple',
-			name: `${full}: Follow Console toggle (lit blue when on)`,
-			style: baseStyle(followText, BLACK, WHITE),
+			name: `${full}: Follow Console toggle (gold when on)`,
+			style: baseStyle(followText, 'follow-console-off'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_follow_visibility', options: { deck: slot, verb: 'toggle' } }],
@@ -1091,7 +1057,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_follow_on',
 					options: { deck: slot },
-					style: { bgcolor: combineRgb(40, 140, 220), color: WHITE },
+					style: artwork('follow-console-on'),
 				},
 			],
 		}
@@ -1099,7 +1065,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`deck_${tag}_follow_out_of_sync_toggle`] = {
 			type: 'simple',
 			name: `${full}: Follow Console out-of-sync fallback toggle (lit amber when on)`,
-			style: baseStyle(outOfSyncText, BLACK, WHITE),
+			style: baseStyle(outOfSyncText, 'out-of-sync'),
 			steps: [
 				{
 					down: [{ actionId: 'deck_follow_out_of_sync', options: { deck: slot, verb: 'toggle' } }],
@@ -1110,7 +1076,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'deck_follow_out_of_sync_on',
 					options: { deck: slot },
-					style: { bgcolor: combineRgb(180, 100, 40), color: WHITE },
+					style: artwork('out-of-sync-on'),
 				},
 			],
 		}
@@ -1125,13 +1091,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 				presets[`deck_active_follow_mode_${mode}`] = {
 					type: 'simple',
 					name: `Active: Follow mode = ${mode}`,
-					style: baseStyle(`MODE\\n${mode.toUpperCase()}`, BLACK, WHITE),
+					style: baseStyle(`MODE\\n${mode.toUpperCase()}`, 'follow-console-off'),
 					steps: [{ down: [{ actionId: 'deck_follow_mode', options: { deck: slot, mode } }], up: [] }],
 					feedbacks: [
 						{
 							feedbackId: 'deck_follow_mode_is',
 							options: { deck: slot, mode },
-							style: { bgcolor: combineRgb(30, 110, 180), color: WHITE },
+							style: artwork('follow-console-on'),
 						},
 					],
 				}
@@ -1141,13 +1107,13 @@ export function UpdatePresets(self: ModuleInstance): void {
 				presets[`deck_active_follow_source_${source}`] = {
 					type: 'simple',
 					name: `Active: Follow source = ${source}`,
-					style: baseStyle(`SRC\\n${source.toUpperCase()}`, BLACK, WHITE),
+					style: baseStyle(`SRC\\n${source.toUpperCase()}`, 'follow-console-off'),
 					steps: [{ down: [{ actionId: 'deck_follow_source', options: { deck: slot, source } }], up: [] }],
 					feedbacks: [
 						{
 							feedbackId: 'deck_follow_source_is',
 							options: { deck: slot, source },
-							style: { bgcolor: combineRgb(30, 110, 180), color: WHITE },
+							style: artwork('follow-console-on'),
 						},
 					],
 				}
@@ -1178,7 +1144,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`mixer_${chs}_volume_rotary`] = {
 			type: 'simple',
 			name: `Mixer Out ${ch}: ROTARY volume (press = mute toggle, lit red when muted)`,
-			style: baseStyle(`OUT ${ch}\\nVOL`, NEUTRAL, WHITE),
+			style: baseStyle(`OUT ${ch}\\nVOL`, 'volume-mute-unmuted'),
 			steps: [
 				{
 					down: [{ actionId: 'mixer_mute', options: { channel: ch, verb: 'toggle' } }],
@@ -1191,7 +1157,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'mixer_channel_mute_is',
 					options: { channel: ch, state: 'on' },
-					style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+					style: artwork('volume-mute-muted'),
 				},
 			],
 		}
@@ -1199,7 +1165,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		presets[`mixer_${chs}_mute_toggle`] = {
 			type: 'simple',
 			name: `Mixer Out ${ch}: mute toggle (lit red when muted)`,
-			style: baseStyle(`OUT ${ch}\\nMUTE`, NEUTRAL, WHITE),
+			style: baseStyle(`OUT ${ch}\\nMUTE`, 'volume-mute-unmuted'),
 			steps: [
 				{
 					down: [{ actionId: 'mixer_mute', options: { channel: ch, verb: 'toggle' } }],
@@ -1210,7 +1176,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 				{
 					feedbackId: 'mixer_channel_mute_is',
 					options: { channel: ch, state: 'on' },
-					style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+					style: artwork('volume-mute-muted'),
 				},
 			],
 		}
@@ -1221,7 +1187,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['mixer_main_volume_rotary'] = {
 		type: 'simple',
 		name: 'Mixer MAIN: ROTARY volume (press = mute toggle, lit red when muted)',
-		style: baseStyle('MAIN\\nVOL', NEUTRAL, WHITE),
+		style: baseStyle('MAIN\\nVOL', 'volume-mute-unmuted'),
 		steps: [
 			{
 				down: [{ actionId: 'mixer_main_mute', options: { verb: 'toggle' } }],
@@ -1234,7 +1200,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			{
 				feedbackId: 'mixer_main_mute_is',
 				options: { state: 'on' },
-				style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+				style: artwork('volume-mute-muted'),
 			},
 		],
 	}
@@ -1242,7 +1208,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['mixer_main_mute_toggle'] = {
 		type: 'simple',
 		name: 'Mixer MAIN: mute toggle (lit red when muted)',
-		style: baseStyle('MAIN\\nMUTE', NEUTRAL, WHITE),
+		style: baseStyle('MAIN\\nMUTE', 'volume-mute-unmuted'),
 		steps: [
 			{
 				down: [{ actionId: 'mixer_main_mute', options: { verb: 'toggle' } }],
@@ -1253,7 +1219,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			{
 				feedbackId: 'mixer_main_mute_is',
 				options: { state: 'on' },
-				style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+				style: artwork('volume-mute-muted'),
 			},
 		],
 	}
@@ -1262,7 +1228,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['mixer_any_volume_rotary'] = {
 		type: 'simple',
 		name: 'Mixer (any output): ROTARY volume — edit output after drop',
-		style: baseStyle('OUT ?\\nVOL', NEUTRAL, WHITE),
+		style: baseStyle('OUT ?\\nVOL', 'volume-mute-unmuted'),
 		steps: [
 			{
 				down: [{ actionId: 'mixer_mute', options: { channel: 1, verb: 'toggle' } }],
@@ -1275,7 +1241,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			{
 				feedbackId: 'mixer_channel_mute_is',
 				options: { channel: 1, state: 'on' },
-				style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+				style: artwork('volume-mute-muted'),
 			},
 		],
 	}
@@ -1283,7 +1249,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['mixer_any_mute_toggle'] = {
 		type: 'simple',
 		name: 'Mixer (any output): mute toggle — edit output after drop',
-		style: baseStyle('OUT ?\\nMUTE', NEUTRAL, WHITE),
+		style: baseStyle('OUT ?\\nMUTE', 'volume-mute-unmuted'),
 		steps: [
 			{
 				down: [{ actionId: 'mixer_mute', options: { channel: 1, verb: 'toggle' } }],
@@ -1294,7 +1260,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 			{
 				feedbackId: 'mixer_channel_mute_is',
 				options: { channel: 1, state: 'on' },
-				style: { bgcolor: combineRgb(180, 30, 30), color: WHITE },
+				style: artwork('volume-mute-muted'),
 			},
 		],
 	}
@@ -1337,7 +1303,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['send_custom_osc'] = {
 		type: 'simple',
 		name: 'Custom: send arbitrary OSC (escape hatch)',
-		style: baseStyle('CUSTOM\\nOSC', combineRgb(40, 40, 40), WHITE),
+		style: baseStyle('CUSTOM\\nOSC', 'osc'),
 		steps: [
 			{
 				down: [
@@ -1375,7 +1341,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rotary_active_deck_cycle'] = {
 		type: 'simple',
 		name: 'ROTARY active deck cycle (press = identify)',
-		style: baseStyle('ACTIVE\\nDECK', PURPLE, WHITE),
+		style: baseStyle('ACTIVE\\nDECK', 'deck-tab-off'),
 		steps: [
 			{
 				down: [{ actionId: 'identify', options: {} }],
@@ -1390,13 +1356,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rotary_counter'] = {
 		type: 'simple',
 		name: 'ROTARY file counter (press = reset)',
-		style: {
-			text: 'CTR\\n$(cuecapture:counter)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: NEUTRAL,
-			show_topbar: false,
-		},
+		style: baseStyle('CTR\\n$(cuecapture:counter)', 'counter'),
 		steps: [
 			{
 				down: [{ actionId: 'settings_counter_reset', options: {} }],
@@ -1411,13 +1371,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	presets['rotary_showid'] = {
 		type: 'simple',
 		name: 'ROTARY show ID (press = reset)',
-		style: {
-			text: 'SHOW\\n$(cuecapture:show_id)',
-			size: 'auto',
-			color: WHITE,
-			bgcolor: NEUTRAL,
-			show_topbar: false,
-		},
+		style: baseStyle('SHOW\\n$(cuecapture:show_id)', 'counter'),
 		steps: [
 			{
 				down: [{ actionId: 'settings_showid_reset', options: {} }],
@@ -1469,5 +1423,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 		],
 	})
 
+	structure.push(streamDeckSection)
+	Object.assign(presets, streamDeckPresets)
 	self.setPresetDefinitions(structure, presets)
 }

@@ -50,7 +50,9 @@ back — so every variable and feedback populates immediately.
 
 ## Preset library
 
-Drop these on any button to get going. Organized into 10 browser sections.
+Drag a preset onto a button in Companion. Deck letters, cue names and live values are rendered by Companion over the artwork.
+
+![Catalog preset examples with recording, transport, mixer and timeline states](examples/preset-catalog.png)
 
 **Recording**
 
@@ -74,8 +76,7 @@ Drop these on any button to get going. Organized into 10 browser sections.
 **Active deck nav** — Next / Previous (cycle which deck the Playback panels are
 focused on)
 
-**Playback panels** — Cuelist / Files / Timeline+Mixer toggle (lit when
-expanded)
+**Playback panels** — Cuelist, Files and Timeline+Mixer show blue when expanded and gold when hidden.
 
 **Settings** — Counter reset, Next show (show ID +1), Show ID reset
 
@@ -131,8 +132,7 @@ yarn install
 yarn build         # tsc → dist/
 yarn lint          # eslint + prettier
 yarn package       # builds cuecapture-x.y.z.tgz for import into Companion
-yarn build:icons   # regenerates assets/icons/*.png + src/icons-data.ts (only
-                   # needed when editing the SVG sources in scripts/build-icons.mjs)
+yarn build:preset-art  # rebuild catalog artwork from the Stream Deck + SVGs and catalog symbols
 ```
 
 The module's icon set is rendered from inline SVG sources via Sharp and baked
@@ -142,3 +142,7 @@ into the JS bundle as base64 (esbuild bundles companion modules to a single
 ## License
 
 MIT
+
+## Stream Deck + pages
+
+The [two-page Stream Deck + layout](examples/stream-deck-plus/README.md) includes ready-to-import pages and button art. Edit the shared layout in `assets/stream-deck-plus/pages.json`, run `yarn build:deck-pages` to regenerate the imports and module presets, and run `yarn test:deck-pages` to check their mappings.
